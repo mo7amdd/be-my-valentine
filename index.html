@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine Surprise 💘</title>
+
+  <style>
+    :root{
+      --bg1:#ffedf2; --bg2:#ffe3ec; --card:#ffffffcc;
+      --text:#1f2937; --yes:#ff2d55; --no:#111827; --muted:#6b7280;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1));
+      color:var(--text); overflow:hidden;
+    }
+    .card{
+      width:min(720px, 92vw);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.7);
+      border-radius:24px;
+      box-shadow: var(--shadow);
+      padding:30px 22px;
+      text-align:center;
+      position:relative;
+    }
+    h1{margin:0 0 8px; font-size:clamp(24px, 3.2vw, 36px)}
+    p{margin:0; line-height:1.8; font-size:clamp(15px, 2.1vw, 18px)}
+    .counter{
+      margin:16px auto 10px;
+      display:inline-flex; align-items:baseline; gap:10px;
+      padding:10px 16px;
+      border-radius:999px;
+      background:rgba(255,255,255,.7);
+      border:1px solid rgba(255,255,255,.8);
+    }
+    .days{
+      font-weight:800;
+      font-size:clamp(22px, 4vw, 40px);
+      color:var(--yes);
+      letter-spacing:.5px;
+    }
+    .label{color:var(--muted); font-weight:600}
+    .buttons{display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px}
+    button{
+      border:0; border-radius:999px; padding:14px 22px;
+      font-size:16px; cursor:pointer;
+      transition: transform .15s ease, filter .15s ease;
+      user-select:none;
+    }
+    button:hover{transform:translateY(-2px); filter:brightness(.98)}
+    .yes{background:var(--yes); color:white}
+    .no{background:var(--no); color:white; position:relative}
+
+    .hidden{display:none}
+    .note{margin-top:12px; color:var(--muted); font-size:14px}
+
+    /* confetti hearts */
+    .heart{
+      position:fixed;
+      top:-20px;
+      font-size:18px;
+      animation: fall linear forwards;
+      pointer-events:none;
+      opacity:.95;
+    }
+    @keyframes fall{
+      to{ transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="card">
+    <h1>Hey love 💘</h1>
+    <p>I made you a tiny website because you deserve cute surprises and cus u said "do effort" so yeah i love you.</p>
+
+    <div class="counter" aria-label="Days together counter">
+      <span class="days" id="days">1098</span>
+      <span class="label">days together (since Feb 10, 2023)</span>
+    </div>
+
+    <p style="margin-top:10px">Will you be my Valentine?</p>
+
+    <div class="buttons" id="btnWrap">
+      <button class="yes" id="yesBtn">Yes ❤️</button>
+      <button class="no" id="noBtn">No 🙈</button>
+    </div>
+
+    <div id="result" class="hidden" style="margin-top:18px">
+      <h1 style="margin-top:6px">YAY!! 🥰</h1>
+      <p>I love soso you and i hope you will be always with me my love mwah.</p>
+      <p class="note">Happy Valentine’s Day! I’m so lucky to have you.</p>
+    </div>
+
+    <p class="note">the “No” button is… shy 😄</p>
+  </main>
+
+  <script>
+    // Fixed "today" as you requested: 12-02-2026
+    const START = new Date(2023, 1, 10); // months are 0-based (1 = Feb)
+    const TODAY = new Date(2026, 1, 12);
+
+    function diffDays(a, b){
+      const ms = 24 * 60 * 60 * 1000;
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.floor((utcB - utcA) / ms);
+    }
+
+    // Update counter
+    document.getElementById("days").textContent = diffDays(START, TODAY); // 1098
+
+    // Shy "No" button
+    const noBtn = document.getElementById("noBtn");
+    const btnWrap = document.getElementById("btnWrap");
+
+    function moveNoButton(){
+      const wrapRect = btnWrap.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = Math.max(0, wrapRect.width - btnRect.width);
+      const maxY = 60; // keep it near buttons
+
+      const x = Math.random() * maxX;
+      const y = (Math.random() * maxY) - (maxY / 2);
+
+      noBtn.style.transform = `translate(${x - maxX/2}px, ${y}px)`;
+    }
+
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNoButton(); }, {passive:false});
+
+    // Yes = reveal + hearts
+    const yesBtn = document.getElementById("yesBtn");
+    const result = document.getElementById("result");
+
+    function spawnHearts(count = 40){
+      const hearts = ["💖","💘","💗","💝","❤️"];
+      for(let i=0;i<count;i++){
+        const el = document.createElement("div");
+        el.className = "heart";
+        el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        el.style.left = Math.random()*100 + "vw";
+        el.style.animationDuration = (2.5 + Math.random()*2.5) + "s";
+        el.style.fontSize = (14 + Math.random()*18) + "px";
+        el.style.transform = `translateY(-20px) rotate(${Math.random()*180}deg)`;
+        document.body.appendChild(el);
+        setTimeout(()=> el.remove(), 5500);
+      }
+    }
+
+    yesBtn.addEventListener("click", () => {
+      result.classList.remove("hidden");
+      btnWrap.classList.add("hidden");
+      spawnHearts(55);
+    });
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
